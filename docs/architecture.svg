@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="865" height="1034" viewBox="0 0 865 1034" role="img" aria-labelledby="title description">
+  <title id="title">Simulating a disaggregated KV cache · Architecture and data flow</title>
+  <desc id="description">serve request → PrefixCache hash-chain lookup (block-id control message only). PrefixCache hash-chain lookup → MultiTierBlockStore parallel GPU/CPU/SSD/remote probe. MultiTierBlockStore parallel GPU/CPU/SSD/remote probe → serve request (hit: fastest tier wins). MultiTierBlockStore parallel GPU/CPU/SSD/remote probe → blend.py CacheBlend selective recompute (miss beyond prefix). blend.py CacheBlend selective recompute → serve request (recompute small cross-doc subset). bench/benchmark.py → serve request (exercises). bench/benchmark.py → MultiTierBlockStore parallel GPU/CPU/SSD/remote probe (exercises). bench/benchmark.py → blend.py CacheBlend selective recompute (exercises).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-search" class="glyph"><circle cx="20" cy="20" r="15"/><path d="M31 31l13 13M13 21l4 4 10-11"/></g>
+    <g id="i-send" class="glyph"><path d="M3 20 44 5 30 44l-9-16ZM21 28 44 5M21 28l-4 12 9-5"/></g>
+  </defs>
+  <rect x="1" y="1" width="863" height="1032" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="60.15" y="383.99" width="312" height="590" rx="17"/>
+    <rect class="panel" x="132.15" y="136.99" width="379" height="172" rx="17"/>
+    <g class="gray"><path d="M251.91,275.88 C230.79,284.89 210.94,297.98 198.15,316.99 171.26,356.96 175.71,413.33 184.3,453.91" class="edge-bg"/><path d="M251.91,275.88 C230.79,284.89 210.94,297.98 198.15,316.99 171.26,356.96 175.71,413.33 184.3,453.91" class="edge"/><polygon class="arrow" points="187.76,452.87 186.58,463.72 180.74,454.5"/></g>
+    <g class="gray"><path d="M202.27,544.04 C204.41,569.43 207.31,603.96 209.92,634.88" class="edge-bg"/><path d="M202.27,544.04 C204.41,569.43 207.31,603.96 209.92,634.88" class="edge"/><polygon class="arrow" points="213.48,634.3 210.76,644.86 206.3,634.9"/></g>
+    <g class="gray"><path d="M268.49,648.77 C291.42,619.14 316.42,581.72 331.15,543.99 362.4,464 359.41,361.96 354.04,303.29" class="edge-bg"/><path d="M268.49,648.77 C291.42,619.14 316.42,581.72 331.15,543.99 362.4,464 359.41,361.96 354.04,303.29" class="edge"/><polygon class="arrow" points="350.47,303.88 353.03,293.27 357.65,303.15"/></g>
+    <g class="red"><path d="M213.64,771.37 C212.73,793.35 211.7,818.24 210.77,840.45" class="edge-bg"/><path d="M213.64,771.37 C212.73,793.35 211.7,818.24 210.77,840.45" class="edge"/><polygon class="arrow" points="214.38,840.52 210.35,850.66 207.17,840.22"/></g>
+    <g class="gray"><path d="M139.32,854.77 C112.47,832.27 83.92,803.36 66.15,770.99 -16.62,620.21 -27.03,527.91 67.15,383.99 105.22,325.82 176.84,293.73 238.24,276.24" class="edge-bg"/><path d="M139.32,854.77 C112.47,832.27 83.92,803.36 66.15,770.99 -16.62,620.21 -27.03,527.91 67.15,383.99 105.22,325.82 176.84,293.73 238.24,276.24" class="edge"/><polygon class="arrow" points="237.3,272.76 248.18,273.54 239.18,279.72"/></g>
+    <g class="violet"><path d="M508.12,68.35 C495.8,74.95 483.73,82.5 473.15,90.99 432.11,123.95 396.84,173.09 374.33,208.79" class="edge-bg"/><path d="M508.12,68.35 C495.8,74.95 483.73,82.5 473.15,90.99 432.11,123.95 396.84,173.09 374.33,208.79" class="edge dash"/><polygon class="arrow" points="377.46,210.59 368.98,217.46 371.32,206.8"/></g>
+    <g class="violet"><path d="M593.95,68.41 C595.73,168.94 596.29,466.44 543.15,543.99 501.54,604.73 430.68,644.28 365.54,669.38" class="edge-bg"/><path d="M593.95,68.41 C595.73,168.94 596.29,466.44 543.15,543.99 501.54,604.73 430.68,644.28 365.54,669.38" class="edge dash"/><polygon class="arrow" points="367.2,672.61 356.28,672.83 364.67,665.85"/></g>
+    <g class="violet"><path d="M625.04,68.34 C660.29,108.85 712.15,180.86 712.15,253.99 712.15,253.99 712.15,253.99 712.15,710.99 712.15,788.82 499.76,846.72 350.73,877.77" class="edge-bg"/><path d="M625.04,68.34 C660.29,108.85 712.15,180.86 712.15,253.99 712.15,253.99 712.15,253.99 712.15,710.99 712.15,788.82 499.76,846.72 350.73,877.77" class="edge dash"/><polygon class="arrow" points="351.63,881.27 340.82,879.81 350.18,874.21"/></g>
+    <rect fill="var(--cluster)" x="140.15" y="140.99" width="363" height="56" rx="8"/><text x="321.65" y="163.59" class="head">engine/inference_engine.py — inference</text><text x="321.65" y="185.59" class="head">engine</text>
+    <rect fill="var(--cluster)" x="83.65" y="387.99" width="265" height="56" rx="8"/><text x="216.15" y="410.59" class="head">cache process (simulated via</text><text x="216.15" y="432.59" class="head">cache/process.py)</text>
+    <g class="blue"><rect class="node" x="252.15" y="220.99" width="192" height="68" rx="14"/><circle class="well" cx="283.15" cy="254.99" r="20"/><use xlink:href="#i-send" transform="translate(269.95,241.79) scale(.55)"/><text x="369.15" y="260.99" class="main">serve request</text></g>
+    <g class="blue"><rect class="node" x="80.65" y="467.99" width="237" height="76" rx="14"/><circle class="well" cx="111.65" cy="505.99" r="20"/><use xlink:href="#i-search" transform="translate(98.45,492.79) scale(.55)"/><text x="220.15" y="500.49" class="main">PrefixCache</text><text x="220.15" y="523.49" class="sub">hash-chain lookup</text></g>
+    <g class="green"><rect class="node" x="80.15" y="648.99" width="272" height="122" rx="14"/><circle class="well" cx="111.15" cy="709.99" r="20"/><use xlink:href="#i-db" transform="translate(97.95,696.79) scale(.55)"/><text x="237.15" y="681.49" class="main">MultiTierBlockStore</text><text x="237.15" y="704.49" class="sub">parallel</text><text x="237.15" y="727.49" class="sub">GPU/CPU/SSD/remote</text><text x="237.15" y="750.49" class="sub">probe</text></g>
+    <g class="blue"><rect class="node" x="79.65" y="854.99" width="257" height="99" rx="14"/><circle class="well" cx="110.65" cy="904.49" r="20"/><use xlink:href="#i-code" transform="translate(97.45,891.29) scale(.55)"/><text x="229.15" y="887.49" class="main">blend.py</text><text x="229.15" y="910.49" class="sub">CacheBlend selective</text><text x="229.15" y="933.49" class="sub">recompute</text></g>
+    <g class="ink"><rect class="node" x="463.15" y="-0.01" width="260" height="68" rx="14"/><circle class="well" cx="494.15" cy="33.99" r="20"/><use xlink:href="#i-scale" transform="translate(480.95,20.79) scale(.55)"/><text x="614.15" y="39.99" class="main">bench/benchmark.py</text></g>
+    <g class="gray"><rect class="pill" x="202.15" y="320.99" width="146" height="51" rx="10"/><text x="275.15" y="341.59" class="badge">block-id control</text><text x="275.15" y="362.59" class="badge">message only</text></g>
+    <g class="gray"><rect class="pill" x="361.36" y="490.99" width="172" height="30" rx="10"/><text x="447.36" y="511.59" class="badge">hit: fastest tier wins</text></g>
+    <g class="red"><rect class="pill" x="216.63" y="797.99" width="169" height="30" rx="10"/><text x="301.13" y="818.59" class="badge">miss beyond prefix</text></g>
+    <g class="gray"><rect class="pill" x="10.28" y="570.99" width="151" height="51" rx="10"/><text x="85.78" y="591.59" class="badge">recompute small</text><text x="85.78" y="612.59" class="badge">cross-doc subset</text></g>
+    <g class="violet"><rect class="pill" x="477.15" y="94.99" width="92" height="30" rx="10"/><text x="523.15" y="115.59" class="badge">exercises</text></g>
+    <g class="violet"><rect class="pill" x="592.87" y="331.49" width="92" height="30" rx="10"/><text x="638.87" y="352.09" class="badge">exercises</text></g>
+    <g class="violet"><rect class="pill" x="716.15" y="490.99" width="92" height="30" rx="10"/><text x="762.15" y="511.59" class="badge">exercises</text></g>
+  </g>
+</svg>

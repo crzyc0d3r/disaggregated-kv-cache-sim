@@ -1,4 +1,4 @@
-# disaggregated-kv-cache-sim
+# Simulating a disaggregated KV cache
 
 A dependency-free simulation of why production LLM-serving KV caches are
 moving from "a library bolted onto the inference engine" to "a separate
@@ -57,40 +57,19 @@ it takes inspiration from:
 
 ## How it works
 
-```mermaid
-flowchart LR
-    subgraph Engine["engine/inference_engine.py — inference engine"]
-        A[serve request]
-    end
-
-    subgraph Cache["cache process (simulated via cache/process.py)"]
-        B[PrefixCache<br/>hash-chain lookup]
-        C[MultiTierBlockStore<br/>parallel GPU/CPU/SSD/remote probe]
-        D[blend.py<br/>CacheBlend selective recompute]
-    end
-
-    A -- "block-id control message only" --> B
-    B --> C
-    C -- "hit: fastest tier wins" --> A
-    C -- "miss beyond prefix" --> D
-    D -- "recompute small cross-doc subset" --> A
-
-    E[bench/benchmark.py] -.exercises.-> A
-    E -.exercises.-> C
-    E -.exercises.-> D
-```
+![Simulating a disaggregated KV cache · Architecture and data flow](docs/architecture.svg)
 
 ## Code map
 
 | Path | Responsibility |
 |---|---|
-| `cache/block_store.py` | `MultiTierBlockStore`: GPU/CPU/SSD/remote tiers with per-tier simulated latency; `lookup()` probes all tiers concurrently (or sequentially, for comparison) and returns the fastest hit. |
-| `cache/prefix_cache.py` | `PrefixCache`: hash-chains prompt chunks into block ids (radix-trie-style exact-prefix semantics) and reports how many leading chunks hit before the first miss. |
-| `cache/blend.py` | `blend()`: CacheBlend-style combination of independently-cached documents -- deterministically selects the small cross-document-relevant token subset to recompute, instead of the whole sequence. |
-| `cache/process.py` | `run_in_process()` vs `run_disaggregated()`: simulates cache I/O sharing a thread with compute (contention) vs. running on a separate worker communicating only via a control queue (no contention). |
-| `engine/inference_engine.py` | `InferenceEngine`: wires `PrefixCache` + `MultiTierBlockStore` together to "serve" a request and measure a simplified time-to-first-token. |
-| `bench/benchmark.py` | Three head-to-head benchmarks: contention (in-process vs. disaggregated), tier lookup (sequential vs. parallel), and recompute (naive vs. CacheBlend). Prints a summary table. |
-| `cli.py` | Entry point: `python cli.py demo` walks through the three prefix-cache failure modes; `python cli.py benchmark` runs the benchmark suite. |
+| [`cache/block_store.py`](cache/block_store.py) | `MultiTierBlockStore`: GPU/CPU/SSD/remote tiers with per-tier simulated latency; `lookup()` probes all tiers concurrently (or sequentially, for comparison) and returns the fastest hit. |
+| [`cache/prefix_cache.py`](cache/prefix_cache.py) | `PrefixCache`: hash-chains prompt chunks into block ids (radix-trie-style exact-prefix semantics) and reports how many leading chunks hit before the first miss. |
+| [`cache/blend.py`](cache/blend.py) | `blend()`: CacheBlend-style combination of independently-cached documents -- deterministically selects the small cross-document-relevant token subset to recompute, instead of the whole sequence. |
+| [`cache/process.py`](cache/process.py) | `run_in_process()` vs `run_disaggregated()`: simulates cache I/O sharing a thread with compute (contention) vs. running on a separate worker communicating only via a control queue (no contention). |
+| [`engine/inference_engine.py`](engine/inference_engine.py) | `InferenceEngine`: wires `PrefixCache` + `MultiTierBlockStore` together to "serve" a request and measure a simplified time-to-first-token. |
+| [`bench/benchmark.py`](bench/benchmark.py) | Three head-to-head benchmarks: contention (in-process vs. disaggregated), tier lookup (sequential vs. parallel), and recompute (naive vs. CacheBlend). Prints a summary table. |
+| [`cli.py`](cli.py) | Entry point: `python cli.py demo` walks through the three prefix-cache failure modes; `python cli.py benchmark` runs the benchmark suite. |
 | `tests/` | Unit tests for prefix-cache hit/miss semantics, multi-tier lookup, blend recompute fractions, and the contention benchmark. |
 
 ## Run it
